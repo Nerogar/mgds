@@ -38,14 +38,17 @@ class LoadImage(
         self.dtype = dtype
         self.skip_corrupt = skip_corrupt
 
-        if channels == 3:
+        if channels == 4:
+            self.mode = ImageReadMode.RGBA
+            self.pillow_mode = 'RGBA'
+        elif channels == 3:
             self.mode = ImageReadMode.RGB
             self.pillow_mode = 'RGB'
         elif channels == 1:
             self.mode = ImageReadMode.GRAY
             self.pillow_mode = 'L'
         else:
-            raise ValueError('Only 1 and 3 channels are supported.')
+            raise ValueError('Only 1, 3 and 4 channels are supported.')
 
     def length(self) -> int:
         return self._get_previous_length(self.path_in_name)
