@@ -65,6 +65,12 @@ class SaveImage(
 
             image_tensor = (image_tensor - self.in_range_min) / (self.in_range_max - self.in_range_min)
 
+            if image_tensor.ndim == 4:
+                for dim in range(image_tensor.ndim):
+                    if image_tensor.shape[dim] == 1:
+                        image_tensor = image_tensor.squeeze(dim)
+                        break
+
             image = t(image_tensor.to(dtype=torch.float32))
             image.save(os.path.join(path, str(index) + '-' + name + '-' + self.image_in_name + ext))
 
