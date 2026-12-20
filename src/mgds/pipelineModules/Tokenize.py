@@ -34,6 +34,7 @@ class Tokenize(
             apply_chat_template: Callable | None = None,
             apply_chat_template_kwargs: dict | None = None,
             expand_mask: int = 0,
+            padding: str = 'max_length',
     ):
         super().__init__()
         self.in_name = in_name
@@ -49,6 +50,10 @@ class Tokenize(
         # before the suffix instead of at the very end (mid-template padding, e.g. Krea 2)
         self.suffix_text = suffix_text
         self.expand_mask = expand_mask
+        # 'max_length' (default) pads every item to max_token_length; 'longest' pads to the
+        # longest sequence (i.e. no padding for single items), which is safe for causal
+        # text encoders whose real-token hidden states are unaffected by trailing padding.
+        self.padding = padding
 
         # fast tokenizers mutate shared Rust-side state (eg set_truncation_and_padding) on every
         # call, which isn't safe under concurrent use of the same tokenizer instance from multiple
@@ -88,7 +93,7 @@ class Tokenize(
 
             tokenizer_output = self.tokenizer(
                 text,
-                padding='max_length',
+                padding=self.padding,
                 truncation=True,
                 max_length=max_length,
                 return_tensors="pt",
