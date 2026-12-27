@@ -46,7 +46,7 @@ class OutputPipelineModule(
                         new_item = torch.tensor(new_item)
 
                     if torch.is_tensor(new_item):
-                        new_item = new_item.to(self.pipeline.device)
+                        new_item = self._to_device_non_blocking(new_item)
 
                     item[output_name] = new_item
                 break

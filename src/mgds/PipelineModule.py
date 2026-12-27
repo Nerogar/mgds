@@ -199,6 +199,14 @@ class PipelineModule(metaclass=ABCMeta):
         seed = hash((self.__base_seed, self.__module_index, variation, index))
         return Random(seed)
 
+    def _to_device_non_blocking(self, tensor: torch.Tensor) -> torch.Tensor:
+        # copies a tensor to the pipeline device without waiting for the device: a copy from pageable memory
+        # synchronizes, so a CPU tensor is pinned first
+        device = self.pipeline.device
+        if device.type == 'cuda' and tensor.device.type == 'cpu':
+            return tensor.pin_memory().to(device, non_blocking=True)
+        return tensor.to(device)
+
     def _torch_gc(self):
         if torch.cuda.is_available():
             torch.cuda.synchronize()
