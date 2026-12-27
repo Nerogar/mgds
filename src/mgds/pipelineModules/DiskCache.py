@@ -266,7 +266,11 @@ class DiskCache(
 
         elif requested_name in self.split_names:
             cache_path = os.path.join(self.__get_cache_dir(group_key, in_variation), str(group_index) + '.pt')
-            split_item = torch.load(os.path.realpath(cache_path), weights_only=False, map_location=self.pipeline.device)
+            # loaded to the CPU and copied without waiting for the device. Loading with map_location=device copies
+            # blocking, which waits for all work queued on the device, such as the previous training step.
+            split_item = torch.load(os.path.realpath(cache_path), weights_only=False, map_location='cpu')
+            split_item = {name: self._to_device_non_blocking(value) if torch.is_tensor(value) else value
+                          for name, value in split_item.items()}
 
             for name in self.split_names:
                 item[name] = split_item[name]
